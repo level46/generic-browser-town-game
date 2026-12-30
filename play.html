@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#10182e" />
+<meta name="referrer" content="no-referrer" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>Generic Browser Town Game</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/tab.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="stylesheet" href="style.css" />
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="view" aria-label="Das Spielbild"></canvas>
+<p id="loading"><img src="logo.svg" width="360" height="192" alt="Generic Browser Town Game, lädt" /></p>
+
+<main id="menu" hidden>
+  <header>
+    <div class="top">
+      <a class="home" href="index.html" title="Seite über das Spiel"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Über das Spiel</a>
+      <h1 class="mark"><img src="logo.svg" width="94" height="50" alt="Generic Browser Town Game" /></h1>
+      <button class="reader" id="readBtn" aria-label="Vorlesen" title="Vorlesen"></button>
+    </div>
+    <div class="more">
+      <div class="seg" id="lang" role="group" aria-label="Sprache, language"><button lang="de" aria-label="Deutsch">DE</button><button lang="en" aria-label="English">EN</button></div>
+      <div class="seg" id="duo" role="group" aria-label="Spieler"><button data-v="false">Allein</button><button data-v="true">Zu zweit</button></div>
+      <button class="pill" id="free">Frei herumlaufen</button>
+      <button class="pill" id="helpBtn">Steuerung</button>
+      <button class="pill" type="button" data-install hidden>Installieren</button>
+      <button class="pill" id="starsBtn">Sterne <span id="coinsM" class="coins-n"></span></button>
+    </div>
+  </header>
+  <section id="hero" class="tile" aria-live="polite">
+    <canvas id="poster" aria-hidden="true"></canvas>
+    <div><h2 id="qName"></h2><p id="qText"></p></div>
+    <dl><div><dt>Du übst</dt><dd id="qLearn"></dd></div><div><dt>Weg</dt><dd id="qWay"></dd></div><div><dt>Deine Sterne</dt><dd id="qStars"></dd></div></dl>
+  </section>
+  <section id="setup" class="tile">
+    <h2>Rechnen und Lesen</h2><div class="seg" id="level" role="group" aria-label="Schwierigkeit"><button data-v="0">Leicht</button><button data-v="1">Mittel</button><button data-v="2">Schwer</button></div>
+    <h2>Ansicht</h2><div class="seg" id="viewSeg" role="group" aria-label="Kamera hinter der Figur"><button data-v="near">Nah</button><button data-v="far">Weit</button><button data-v="top">Oben</button></div>
+    <h2>Texte vorlesen</h2><div class="seg" id="voice" role="group" aria-label="Vorlesen"><button data-v="true">An</button><button data-v="false">Aus</button><button id="speaker" hidden>Stimme</button></div>
+    <h2>Töne</h2><div class="seg" id="sound" role="group" aria-label="Töne"><button data-v="true">An</button><button data-v="false">Aus</button></div>
+    <h2>Schatten</h2><div class="seg" id="shadows" role="group" aria-label="Schatten"><button data-v="true">An</button><button data-v="false">Aus</button></div>
+  </section>
+  <section id="tasks"><div class="tile" id="tabs" role="group" aria-label="Aufgaben nach Thema"></div><div id="quests" role="group" aria-label="Aufgaben"></div></section>
+  <section id="garage"><div class="tile" id="whose"><h2>Wer bist du?</h2><div class="seg" id="whom" role="group" aria-label="Figur für"></div><div id="cans"><p id="can"></p></div></div><div id="who" role="group" aria-label="Figur"></div></section>
+  <button id="start"><span>Start</span></button>
+  <footer>Die Stadt ist erfunden. Kein Konto, keine Werbung: Deine Sterne bleiben in diesem Browser.</footer>
+</main>
+
+<div id="hud" hidden>
+  <div id="top"><p id="goal" role="status" hidden></p><span id="count" hidden></span></div>
+  <div id="note" hidden></div><span id="coins" class="coins-n"></span><button id="pauseBtn" aria-label="Pause">II</button>
+  <div class="half" id="hud0"><div class="mapbox"><canvas width="190" height="190"></canvas><b class="far"></b><div class="walk" hidden><svg viewBox="0 0 40 44" aria-hidden="true"><path class="wait" d="M20 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M3 15h34v5H25v22h-4V29h-2v13h-4V20H3z"/><path class="go" d="M22 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M17 14h8l4 7 7 3-2 4-8-3-2-3-1 6 7 7 2 8h-5l-2-6-7-6-3 6-7 6-3-3 6-6 3-13-4 3-1 6H4l2-9z"/></svg><span></span></div></div><p class="tell" role="alert"></p><button class="act" data-k="act" tabindex="-1" hidden><kbd>E</kbd> <span></span></button><div class="hand"><div class="zone" data-s="l"><i><b></b></i></div><div class="zone" data-s="r"><i><b></b></i></div><button data-k="jump">Springen</button><button data-k="act">Nehmen</button><button data-k="ride">Roller</button></div></div>
+  <div class="half" id="hud1"><div class="mapbox"><canvas width="190" height="190"></canvas><b class="far"></b><div class="walk" hidden><svg viewBox="0 0 40 44" aria-hidden="true"><path class="wait" d="M20 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M3 15h34v5H25v22h-4V29h-2v13h-4V20H3z"/><path class="go" d="M22 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M17 14h8l4 7 7 3-2 4-8-3-2-3-1 6 7 7 2 8h-5l-2-6-7-6-3 6-7 6-3-3 6-6 3-13-4 3-1 6H4l2-9z"/></svg><span></span></div></div><p class="tell" role="alert"></p><button class="act" data-k="act" tabindex="-1" hidden><kbd>↵</kbd> <span></span></button><div class="hand"><div class="zone" data-s="l"><i><b></b></i></div><div class="zone" data-s="r"><i><b></b></i></div><button data-k="jump">Springen</button><button data-k="act">Nehmen</button><button data-k="ride">Roller</button></div></div>
+</div>
+<div id="card" hidden></div><div id="fade"></div>
+<script type="module" src="src/main.js"></script>
+<script type="module" src="src/install.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>

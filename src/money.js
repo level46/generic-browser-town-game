@@ -1,0 +1,11 @@
+// Everything that is counted in the shop. Amounts in cents.
+export const COINS = [1000, 500, 200, 100, 50, 20, 10], euro = (c) => (c % 100 ? `${Math.floor(c / 100)},${String(c % 100).padStart(2, '0')} €` : `${c / 100} €`), coin = (c) => (c >= 100 ? `${c / 100} €` : `${c} ct`);
+// id, name, picture, price in cents at the hardest level, colour of the packet, high: on the top shelf, desk: only at the counter
+export const GOODS = [['milch', 'Milch', '🥛', 120, '#7cc7ec'], ['brot', 'Brot', '🍞', 260, '#c98f3d'], ['aepfel', 'Äpfel', '🍎', 230, '#d9472f'], ['butter', 'Butter', '🧈', 210, '#f4d35e'], ['nudeln', 'Nudeln', '🍝', 110, '#2f7fd0', 1], ['eier', 'Eier', '🥚', 240, '#f2c79b'], ['bananen', 'Bananen', '🍌', 170, '#f7d11e'], ['tomaten', 'Tomaten', '🍅', 190, '#e0533d'], ['zahnpasta', 'Zahnpasta', '🪥', 130, '#8fd0c4', 1], ['saft', 'Apfelsaft', '🧃', 150, '#8fc95c'], ['reis', 'Reis', '🍚', 180, '#f6f0e2', 1], ['moehren', 'Möhren', '🥕', 90, '#ef7d3b'], ['muesli', 'Müsli', '🥣', 270, '#b98a5e', 1], ['kaese', 'Käse', '🧀', 250, '#f2b632', 0, 1]].map(([id, name, icon, price, color, high, desk]) => ({ id, name, icon, price, color, high: !!high, desk: !!desk }));
+// level 0: whole euros, 1: halves, 2: tens of cents
+export const price = (g, level) => (level === 2 ? g.price : level === 1 ? Math.max(50, Math.round(g.price / 50) * 50) : Math.max(100, Math.round(g.price / 100) * 100));
+export const total = (l, level) => l.reduce((s, g) => s + price(g, level), 0);
+export function list(R, level, desk = true) { const n = [3, 4, 5][level], l = GOODS.filter((g) => !g.desk), out = desk ? [GOODS.find((g) => g.desk)] : []; const hi = l.filter((g) => g.high); out.push(hi[Math.floor(R() * hi.length)]); while (out.length < n) { const g = l[Math.floor(R() * l.length)]; if (!out.includes(g)) out.push(g); } return out; }
+// what a customer hands over: the next note or round sum that is enough
+export const gives = (sum) => [500, 1000, 2000, 5000].find((v) => v >= sum) ?? Math.ceil(sum / 5000) * 5000;
+export const guesses = (right, level, R) => { const step = [100, 50, 10][level], s = new Set([right]); for (let k = 0; s.size < 3 && k < 60; k++) { const v = right + step * (1 + Math.floor(R() * 3)) * (R() < .5 ? -1 : 1); if (v >= 0) s.add(v); } return [...s].sort((a, b) => a - b); };

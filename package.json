@@ -1,0 +1,11 @@
+{
+  "name": "generic-browser-town-game",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "python3 serve.py",
+    "test": "node --test test/*.test.mjs",
+    "town": "node tools/make-town.mjs"
+  }
+}

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generic Browser Town Game: everyday life as a jump and run</title>
+<meta name="description" content="A game in English and German for children who are learning to read, count and cross the street. Free, in the browser, no account.">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#10182e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/tab.svg" type="image/svg+xml">
+<script type="module" src="src/install.js"></script>
+<style>
+@font-face { font-family: "Slot Head"; src: url("slotboard.ttf") format("truetype"); ascent-override: 91%; descent-override: 21%; line-gap-override: 0%; font-display: swap }
+:root { --ink: #10182e; --plate: #1d2a4b; --line: #fbfaf6; --hot: #e5316b; --sun: #ffd23a; --mute: #b3bfdc; color-scheme: dark }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--ink); color: #fff; font: 18px/1.55 "Avenir Next", "Segoe UI", system-ui, sans-serif; overflow-x: hidden }
+.in { max-width: 1320px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px) }
+h1, h2, dd, .play { font-family: "Slot Head", "Arial Narrow", sans-serif; font-style: italic; font-weight: 400; line-height: 1; margin: 0 }
+h1 { font-size: clamp(38px, 6.4vw, 88px); text-wrap: balance }
+h2 { font-size: clamp(32px, 4.2vw, 56px); text-wrap: balance }
+p { margin: .8em 0 0; max-width: 56ch; text-wrap: pretty }
+a { color: inherit; text-decoration-color: var(--hot); text-underline-offset: 4px }
+a:focus-visible { outline: 3px solid var(--sun); outline-offset: 5px }
+/* the printed dots of the menu, fading out below the title */
+header { position: relative; padding: clamp(28px, 5vw, 64px) 0 0 }
+header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle, #2a4a86 32%, transparent 35%) 0 0 / 14px 14px, radial-gradient(circle, #2a4a86 32%, transparent 35%) 7px 7px / 14px 14px; -webkit-mask: linear-gradient(200deg, #000, transparent 62%); mask: linear-gradient(200deg, #000, transparent 62%) }
+.top { display: grid; grid-template-columns: auto 1fr; gap: 20px clamp(28px, 5vw, 72px); align-items: center; margin-bottom: clamp(30px, 4vw, 52px) }
+.logo { display: block; width: clamp(190px, 25vw, 330px); height: auto }
+.top p { font-size: 20px }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 26px }
+.play { display: inline-block; background: var(--hot); color: #fff; text-decoration: none; font-size: 40px; padding: 14px 34px 12px; border-radius: 9px; box-shadow: 0 5px 0 #8c1440 }
+.play.get { border: 0; background: var(--plate); box-shadow: 0 5px 0 #080d1b; cursor: pointer }
+.play.get:hover { background: #2a3a63 }
+.play.get:active { box-shadow: 0 1px 0 #080d1b }
+.play[hidden] { display: none }
+.play:hover { background: #f0467d }
+.play:active { translate: 0 4px; box-shadow: 0 1px 0 #8c1440 }
+/* pictures sit in the frame the displays of the game have */
+figure { margin: 0; min-width: 0 }
+.pic { display: block; border-radius: 6px; border: 3px solid var(--line); box-shadow: 0 0 0 3px #060a16, 9px 10px 0 2px #060a16; cursor: zoom-in }
+img { display: block; max-width: 100%; height: auto }
+.pic img { width: 100%; border-radius: 3px }
+figcaption { margin-top: 17px; color: var(--mute); font-size: 16px }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin: clamp(40px, 5vw, 64px) 0 0 }
+.facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end }
+.facts dt { color: var(--mute) }
+dd { font-size: clamp(44px, 6vw, 80px); color: var(--sun) }
+section { padding-top: clamp(76px, 9vw, 132px) }
+.wide { margin-top: 34px }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px 34px; margin-top: 34px }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 30px; margin-top: 34px }
+.side { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 34px clamp(28px, 4.5vw, 64px); align-items: center }
+.side.turn { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr) }
+.side.turn > div:first-child { order: 2 }
+.phones { display: grid; grid-template-columns: repeat(2, minmax(0, 270px)); gap: 34px }
+.steps { margin: 0; padding-left: 1.3em; max-width: 56ch }
+.steps li { margin-top: .7em; padding-left: .3em }
+.steps li::marker { color: var(--sun); font-weight: 700 }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 16px }
+.steps code { background: var(--plate); padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere }
+pre { margin: 0; padding: 22px 24px; background: #060a16; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6 }
+table { border-collapse: collapse; margin-top: 28px; width: 100%; max-width: 620px; font-variant-numeric: tabular-nums }
+caption { text-align: left; color: var(--mute); font-size: 16px; padding-bottom: 8px }
+th, td { text-align: right; padding: 9px 0 9px 14px; border-bottom: 1px solid #33436c } th:first-child, td:first-child { text-align: left; padding-left: 0 } th { font-weight: 600 } td { white-space: nowrap } td:last-child { color: var(--sun) }
+.all { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(28px, 4vw, 56px); margin-top: 38px }
+h3 { font-size: 21px; line-height: 1.3; margin: 0; color: var(--sun) }
+.all ul { margin: 10px 0 0; padding: 0; list-style: none } .all li { margin-top: 7px; line-height: 1.45 }
+.end { margin-top: clamp(80px, 10vw, 140px); background: var(--plate); padding: clamp(44px, 6vw, 80px) 0 }
+.small { color: var(--mute); font-size: 16px }
+@media (max-width: 800px) {
+  .top, .two, .three, .side, .side.turn, .all { grid-template-columns: minmax(0, 1fr) }
+  .side.turn > div:first-child { order: 0 }
+  .facts { grid-template-columns: 1fr 1fr }
+  .phones { grid-template-columns: 1fr 1fr; gap: 22px }
+  table { font-size: 15px } th, td { padding-left: 9px }
+  pre { padding: 16px; font-size: 13px } pre code { font-size: inherit }
+}
+@media (prefers-reduced-motion: no-preference) { .play { transition: translate .08s, box-shadow .08s } }
+@page { size: A4; margin: 12mm }
+@media print {
+  :root { --ink: #fff; --plate: #fff; --line: #ddd; --mute: #555; --sun: #b3164c; color-scheme: light }
+  body { color: #111; font-size: 11pt } header::before { display: none } .pic { box-shadow: none; border-width: 1px }
+  section, .end { padding: 0; margin-top: 11mm } figure, .side, .facts, .make, .all > div, table, .end { break-inside: avoid } .end .go { display: none } .steps code, pre { background: #f3f3f3; font-size: 9.5pt } h2 { break-after: avoid; font-size: 24pt }
+}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="top">
+    <img class="logo" src="logo.svg" width="330" height="176" alt="Generic Browser Town Game">
+    <div>
+      <h1>Go to school. Buy cheese. Wait for green</h1>
+      <p>A jump and run in which children practise everyday life, alone or together with a grown-up. The game is in English and German and costs nothing.</p>
+      <div class="go"><a class="play" href="play.html">Play</a><button class="play get" type="button" data-install hidden>Install</button><span class="small">No account, no ads. Controller, keyboard or touch.</span></div>
+    </div>
+  </div>
+  <figure><a class="pic" href="docs/marketing/img/street-2x.webp"><img src="docs/marketing/img/street.webp" srcset="docs/marketing/img/street.webp 1280w, docs/marketing/img/street-2x.webp 2304w" sizes="(max-width: 1320px) 94vw, 1240px" width="1280" height="720" alt="A bear with a red cap waits at a red light while a car drives past"></a></figure>
+  <dl class="facts">
+    <div><dt>tasks</dt><dd>24</dd></div>
+    <div><dt>figures to play</dt><dd>4</dd></div>
+    <div><dt>levels of sums</dt><dd>3</dd></div>
+    <div><dt>players at one screen</dt><dd>2</dd></div>
+  </dl>
+</div></header>
+<main class="in">
+
+<section>
+  <h2>A town that only exists here</h2>
+  <p>Merryton has a market square, a river, a park, nearly two thousand buildings, and buses that stop when you wait for them. A small program invents all of it, so no real street and no real shop is in the game.</p>
+  <div class="two"><figure><a class="pic" href="docs/marketing/img/market-2x.webp"><img src="docs/marketing/img/market.webp" srcset="docs/marketing/img/market.webp 1280w, docs/marketing/img/market-2x.webp 2304w" sizes="(max-width: 800px) 94vw, (max-width: 1320px) 46vw, 605px" width="1280" height="720" loading="lazy" alt="Market square with a half-timbered town hall"></a><figcaption>The market square</figcaption></figure><figure><a class="pic" href="docs/marketing/img/school-2x.webp"><img src="docs/marketing/img/school.webp" srcset="docs/marketing/img/school.webp 1280w, docs/marketing/img/school-2x.webp 2304w" sizes="(max-width: 800px) 94vw, (max-width: 1320px) 46vw, 605px" width="1280" height="720" loading="lazy" alt="A hedgehog on the schoolyard with hopscotch and a colourful fence"></a><figcaption>Stups arrives at school</figcaption></figure></div>
+</section>
+
+<section class="side turn">
+  <div><h2>Learn it by doing it</h2><p>Pack the satchel, sort the rubbish, call an ambulance, pay at the till and count the change. Wrong answers are explained, and you try again.</p><p>A button reads every card aloud and marks what it is reading.</p></div>
+  <figure><a class="pic" href="docs/marketing/img/talk-2x.webp"><img src="docs/marketing/img/talk.webp" srcset="docs/marketing/img/talk.webp 1280w, docs/marketing/img/talk-2x.webp 2304w" sizes="(max-width: 800px) 94vw, (max-width: 1320px) 58vw, 760px" width="1280" height="720" loading="lazy" alt="Tilda the bear reads out the shopping list: cheese, toothpaste, rice"></a></figure>
+</section>
+
+<section class="side">
+  <div><h2>Look left, look right</h2><p>The game notices whether you looked before you stepped onto the street. Lights change, cars stop for people, and nobody gets hurt.</p></div>
+  <figure><a class="pic" href="docs/marketing/img/phone-2x.webp"><img src="docs/marketing/img/phone.webp" srcset="docs/marketing/img/phone.webp 1000w, docs/marketing/img/phone-2x.webp 1688w" sizes="(max-width: 800px) 94vw, (max-width: 1320px) 58vw, 760px" width="1000" height="462" loading="lazy" alt="The game on a phone, with two sticks and three buttons"></a></figure>
+</section>
+
+<section>
+  <h2>Two at one screen</h2>
+  <p>Two bears, a hedgehog and a duck: one carries more, one jumps higher, one runs faster, one can glide.</p>
+  <div class="wide"><figure><a class="pic" href="docs/marketing/img/duo-2x.webp"><img src="docs/marketing/img/duo.webp" srcset="docs/marketing/img/duo.webp 1280w, docs/marketing/img/duo-2x.webp 2304w" sizes="(max-width: 1320px) 94vw, 1240px" width="1280" height="720" loading="lazy" alt="Split screen: a bear and a hedgehog in front of their house"></a></figure></div>
+</section>
+
+<section id="everything">
+  <h2>Everything in the game</h2>
+  <div class="all">
+    <div><h3>Family</h3><ul><li>Taking out the rubbish</li><li>The way to school</li><li>Swimming pool and parish</li></ul></div>
+    <div><h3>Safety</h3><ul><li>Emergency call</li><li>Lost in town</li><li>Somebody at the door</li><li>Checking the bicycle</li></ul></div>
+    <div><h3>Errands</h3><ul><li>Shopping, or working at the till</li><li>Baker, pharmacy, library, letter</li><li>Bottles and glass</li></ul></div>
+    <div><h3>At home</h3><ul><li>Getting up in time</li><li>Table, pancakes, laundry</li><li>Feeding animals</li></ul></div>
+    <div><h3>In the town</h3><ul><li>Reading a bus timetable</li><li>At the doctor’s</li><li>Selling at the flea market</li></ul></div>
+    <div><h3>Your data</h3><ul><li>No server, no account, no tracking</li><li>Stars stay in your browser</li><li>Playable offline after the first start</li></ul></div>
+  </div>
+</section>
+</main>
+
+<footer class="end"><div class="in">
+  <h2>Off you go</h2>
+  <p>Practise real streets together with a grown-up: the game cannot replace that. Prices and bus times are made up, and emergency numbers and rules are those of Germany.</p>
+  <p>Generic Browser Town Game is open source under the MIT licence: use it, change it, share it.</p>
+  <div class="go"><a class="play" href="play.html">Play</a></div>
+</div></footer>
+</body>
+</html>

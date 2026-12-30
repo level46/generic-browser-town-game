@@ -1,0 +1,7 @@
+// Every model side by side, to look at: await showThings()   (a click closes it)
+window.showThings = async (from = 0, n = 40, books = ['Ameisen', 'Bären im Wald']) => {
+  const THREE = await import('/vendor/three.module.js').catch(() => import('three')), { model, basket, names } = await import('/src/things.js'), W = innerWidth, H = innerHeight, r = new THREE.WebGLRenderer({ antialias: true }); document.querySelector('#things')?.remove();
+  r.setSize(W, H); r.domElement.id = 'things'; r.domElement.style.cssText = 'position:fixed;inset:0;z-index:999'; r.domElement.onclick = () => r.domElement.remove(); document.body.append(r.domElement); const s = new THREE.Scene(), l = [...names, ...books, 'basket'].slice(from, from + n), cols = 8, rows = Math.ceil(l.length / cols), c = new THREE.PerspectiveCamera(24, W / H, .1, 100);
+  s.background = new THREE.Color('#9fc7b0'); s.add(new THREE.HemisphereLight('#fff', '#a99', 2.2)); const sun = new THREE.DirectionalLight('#fff', 2); sun.position.set(3, 6, 5); s.add(sun);
+  l.forEach((q, i) => { const m = q === 'basket' ? basket(['Milch', 'Äpfel', 'Brot']) : model(q, books.includes(q) ? '📖' : ''); m.position.set((i % cols - (cols - 1) / 2) * .95, ((rows - 1) / 2 - Math.floor(i / cols)) * .92 - .3, 0); m.rotation.set(.35, -.35, 0); s.add(m); }); c.position.set(0, 0, Math.max(rows * .92, cols * .95 / (W / H)) / 2 / Math.tan(.21) + .6); r.render(s, c); return l.join(', ');
+};
